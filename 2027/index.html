@@ -272,6 +272,7 @@ summary{cursor:pointer;font-size:.9rem}
     <p class="hint">월급·고정비·저축은 설정의 「매달 정기 항목」에 적어 두면, 매달 한 번에 넣을 수 있어요.</p>
   </section>
 
+  <div class="nags" id="linkBox"></div>
   <div class="nags" id="nags"></div>
 
   <div class="layout">
@@ -833,7 +834,7 @@ function drawPlan(){const s=t=>cfg.regular.filter(r=>r.t===t&&(t!=="수입"||REG
 function backupText(){return JSON.stringify({app:"hankan2027",v:1,cfg,data,started:get("started")})}
 function loadBackup(txt){let j;try{j=JSON.parse(txt.trim())}catch(e){toast("백업 글자를 읽지 못했어요","btoast",true);return false}
   if(!j||j.app!=="hankan2027"){toast("한칸한칸 2027 백업이 아니에요","btoast",true);return false}
-  if(j.cfg)cfg=Object.assign({},DEFCFG,j.cfg);
+  if(j.cfg)cfg=Object.assign({},DEFCFG,j.cfg,{url:cfg.url||j.cfg.url||""});
   if(j.data){const ids=new Set(data.entries.map(e=>e.id));let add=0;(j.data.entries||[]).forEach(e=>{if(!ids.has(e.id)){data.entries.push(e);add++}});
     Object.assign(data.days,j.data.days||{});toast(`불러왔어요 · 기록 ${add}건 추가${j.cfg?" · 설정 반영":""}`,"btoast")}
   else toast("설정을 불러왔어요","btoast");
@@ -910,8 +911,20 @@ $("wImport").onclick=()=>{openSet();document.querySelector("#settings details:la
 window.addEventListener("online",()=>queueSync());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();queueSync()}});
 
+/* ---------- 링크로 불러오기: #hk27=<gzip+base64url> (# 뒤는 서버로 안 감) ---------- */
+async function linkImport(){const h=location.hash;if(!h.startsWith("#hk27="))return;const clear=()=>history.replaceState(null,"",location.pathname+location.search);
+  try{const b=h.slice(6).replace(/-/g,"+").replace(/_/g,"/");const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+    const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    const j=JSON.parse(txt);const n=((j.data||{}).entries||[]).length,r=j.cfg?(j.cfg.regular||[]).length:0;
+    const what=[r?`설정(정기 항목 ${r}개)`:"",n?`기록 ${n}건`:""].filter(Boolean).join("과 ");
+    const box=$("linkBox");box.innerHTML=`<div class="nag"><span>링크로 받은 ${what}을 넣을까요?</span><span class="row"><button class="primary" id="liYes">불러오기</button><button class="ghost" id="liNo">취소</button></span></div>`;
+    window.scrollTo(0,0);
+    $("liYes").onclick=()=>{loadBackup(txt);clear();box.innerHTML="";showMsg(`${what} 넣었어요 ✓`)};
+    $("liNo").onclick=()=>{clear();box.innerHTML=""};
+  }catch(e){clear();showMsg("링크를 읽지 못했어요. 링크가 잘리지 않았는지 봐 주세요.")}}
+
 /* ---------- 시작 ---------- */
-setTab(get("tab")||"home");setType("변동지출");resetForm();setDay(todayStr());render();queueSync();
+setTab(get("tab")||"home");setType("변동지출");resetForm();setDay(todayStr());render();queueSync();linkImport();window.addEventListener("hashchange",linkImport);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
