@@ -1,0 +1,18 @@
+{
+  "id": "/hankanbudget/2027/",
+  "name": "한칸한칸 2027",
+  "short_name": "한칸한칸27",
+  "description": "매일 한 번 마감하는 가계부 — 생활비는 칸으로, 큰돈은 따로, 구글 시트로 자동 기록",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f3",
+  "theme_color": "#2f6f5e",
+  "icons": [
+    {"src": "../icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "../icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
