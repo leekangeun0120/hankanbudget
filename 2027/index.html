@@ -234,6 +234,7 @@ summary{cursor:pointer;font-size:.9rem}
   .rrow .rday,.rrow .del{grid-row:2}
   .rrow .rday{grid-column:3}.rrow .del{grid-column:4;justify-self:end;width:40px}
   .rhead{display:none}
+  .ytable{font-size:.72rem}.ytable th,.ytable td{padding:5px 2px}
 }
 @media (prefers-reduced-motion:reduce){.formsheet{transition:none}}
 </style>
@@ -544,7 +545,7 @@ const isNowMonth=k=>k===todayStr().slice(0,7);
 
 /* ---------- 계산 ---------- */
 function pendingRegular(k){const L=monthOf(k);
-  return cfg.regular.filter(r=>r.a>0&&!L.some(e=>e.t===r.t&&(norm(e.m)===norm(r.m)||(e.c===r.c&&e.a===r.a))))}
+  return cfg.regular.filter(r=>r.a>0&&!L.some(e=>e.t===r.t&&(norm(e.m)===norm(r.m)||(norm(r.m).length>=2&&norm(e.m).includes(norm(r.m)))||(e.c===r.c&&e.a===r.a))))}
 function money(k){const L=monthOf(k);const sum=f=>L.filter(f).reduce((s,e)=>s+e.a,0);
   const live=isNowMonth(k)||k>todayStr().slice(0,7);
   const pend=live?pendingRegular(k):[];const ps=t=>pend.filter(r=>r.t===t).reduce((s,r)=>s+r.a,0);
